@@ -38,8 +38,11 @@ enum class SetupIssue(val text: String, val blocks: Boolean = true, private val 
         /** Blocks briefly; loading until wireless debugging is known, where that decides an issue. */
         fun of(context: Context): Loadable<List<SetupIssue>> {
             val served = Shell.available()
+            val needsShell = SlipstreamMode.isOn(context) || !BluetoothAddress.known(context)
             val server = if (served) {
                 Loadable.Loaded(USB_DEBUGGING.takeIf { ServerStarter.usbDebuggingOff(context) == true })
+            } else if (!needsShell) {
+                Loadable.Loaded(null)
             } else {
                 // The server starts through wireless debugging, in Developer options.
                 val paired = ServerStarter.paired(context)
