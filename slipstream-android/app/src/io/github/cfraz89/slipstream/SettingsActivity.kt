@@ -702,6 +702,50 @@ class SettingsActivity : ComponentActivity(), ProfileEditor {
     @Composable
     private fun ReportingRows() {
         val context = this
+        var editingBtMac by remember { mutableStateOf(false) }
+        var btMacInput by remember { mutableStateOf("") }
+        val savedBtMac = BluetoothAddress.saved(context)
+        ListItem(
+            onClick = {
+                btMacInput = savedBtMac ?: ""
+                editingBtMac = true
+            },
+            leadingContent = { GlyphBadge(R.drawable.ic_sl_shield) },
+            supportingContent = { Text(savedBtMac ?: "Not set (required for AA mode without wireless debugging)") },
+            shapes = ListItemDefaults.segmentShapes(),
+            colors = ListItemDefaults.segmentColors(),
+        ) { Text("Phone Bluetooth address") }
+        if (editingBtMac) {
+            val valid = AddressReading.of(btMacInput.trim()) == AddressReading.REAL
+            AlertDialog(
+                onDismissRequest = { editingBtMac = false },
+                title = { Text("Phone Bluetooth address") },
+                text = {
+                    OutlinedTextField(
+                        value = btMacInput,
+                        onValueChange = { btMacInput = it },
+                        label = { Text("XX:XX:XX:XX:XX:XX") },
+                        singleLine = true,
+                        isError = btMacInput.isNotBlank() && !valid,
+                    )
+                },
+                confirmButton = {
+                    Button(
+                        enabled = valid,
+                        onClick = {
+                            if (BluetoothAddress.save(context, btMacInput)) {
+                                editingBtMac = false
+                                revision++
+                                SlipstreamMode.retry(context)
+                            }
+                        },
+                    ) { Text("Save") }
+                },
+                dismissButton = {
+                    Button(onClick = { editingBtMac = false }) { Text("Cancel") }
+                },
+            )
+        }
         ListItem(
             onClick = {
                 reportTitle = ""

@@ -18,6 +18,17 @@ object BluetoothAddress {
     }
 
     fun known(context: Context) = AddressReading.of(Profiles.global(context).getString(KEY, null)) == AddressReading.REAL
+
+    fun saved(context: Context): String? =
+        Profiles.global(context).getString(KEY, null)?.takeIf { AddressReading.of(it) == AddressReading.REAL }
+
+    fun save(context: Context, address: String): Boolean {
+        val cleaned = address.trim().uppercase()
+        if (AddressReading.of(cleaned) != AddressReading.REAL) return false
+        Profiles.global(context).edit().putString(KEY, cleaned).commit()
+        SetupNews.changed()
+        return true
+    }
 }
 
 enum class AddressReading {
