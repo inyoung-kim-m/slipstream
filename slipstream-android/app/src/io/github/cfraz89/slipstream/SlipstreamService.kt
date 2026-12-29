@@ -726,7 +726,7 @@ class SlipstreamService : Service() {
         pendingRelink = null
     }
 
-    private fun codec() = when (Profiles.setting(this, "codec", "auto")) {
+    private fun codec() = when (Profiles.setting(this, "codec", "h264")) {
         "h264" -> Native.CODEC_H264
         "hevc" -> Native.CODEC_HEVC
         else -> Native.CODEC_AUTO
