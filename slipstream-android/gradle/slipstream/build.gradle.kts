@@ -149,7 +149,14 @@ dependencies {
     implementation(libs.androidx.lifecycle.lifecycle.common.java8)
     implementation(libs.androidx.lifecycle.lifecycle.process)
     implementation(libs.protobuf.javalite)
-    protoc("com.google.protobuf:protoc:${libs.versions.protobuf.get()}:linux-x86_64@exe")
+    val osName = System.getProperty("os.name").lowercase()
+    val osArch = System.getProperty("os.arch").lowercase()
+    val protocClassifier = when {
+        osName.contains("mac") && (osArch.contains("aarch64") || osArch.contains("arm64")) -> "osx-aarch_64"
+        osName.contains("mac") -> "osx-x86_64"
+        else -> "linux-x86_64"
+    }
+    protoc("com.google.protobuf:protoc:${libs.versions.protobuf.get()}:$protocClassifier@exe")
 
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
