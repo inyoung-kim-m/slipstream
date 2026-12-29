@@ -393,11 +393,9 @@ private fun PhoneThumbnail(
     }
 }
 
-/** The preview's panel: the phone's screen, upright. */
-private fun panelSize(context: Context): Pair<Int, Int> {
-    val bounds = context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
-    return minOf(bounds.width(), bounds.height()) to maxOf(bounds.width(), bounds.height())
-}
+/** Default preview panel before a car has streamed: Polestar 4 landscape (1920x1200). */
+@Suppress("UNUSED_PARAMETER")
+private fun panelSize(context: Context): Pair<Int, Int> = 1920 to 1200
 
 /**
  * [id]'s device, at [panel] or [previewPanel], and phone remote; at list-icon size unless sized to

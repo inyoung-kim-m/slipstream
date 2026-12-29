@@ -201,7 +201,13 @@ class SlipstreamService : Service() {
             .setOngoing(true)
             .setContentIntent(openApp())
             .setActions(stopAction)
-        startForeground(NOTIFICATION_ID, notification.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        try {
+            startForeground(NOTIFICATION_ID, notification.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        } catch (e: android.app.ForegroundServiceStartNotAllowedException) {
+            Log.w(TAG, "Foreground service start blocked from background; stopping cleanly", e)
+            stopSelf()
+            return
+        }
         running = true
         storeStatus(WAITING, false)
 
@@ -720,13 +726,17 @@ class SlipstreamService : Service() {
         pendingRelink = null
     }
 
-    private fun codec() = when (Profiles.setting(this, "codec", "auto")) {
+    private fun codec() = when (Profiles.setting(this, "codec", "h264")) {
         "h264" -> Native.CODEC_H264
         "hevc" -> Native.CODEC_HEVC
         else -> Native.CODEC_AUTO
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!::handler.isInitialized) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
         when (intent?.action) {
             ACTION_STOP -> {
                 SlipstreamMode.setListening(this, false)
@@ -751,6 +761,10 @@ class SlipstreamService : Service() {
     override fun onDestroy() {
         running = false
         Listening.set(this, Loadable.Loading)
+        if (!::handler.isInitialized) {
+            super.onDestroy()
+            return
+        }
         handler.removeCallbacks(update)
         cancelDial()
         cancelRelink()
